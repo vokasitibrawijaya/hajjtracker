@@ -54,6 +54,13 @@ export default async function Page() {
             >
               🗺️ Peta Jalur
             </Link>
+            <Link
+              href="/har"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold transition-colors"
+              style={{ background: 'var(--surface-mid)', color: 'var(--primary)', border: '1px solid var(--surface-high)' }}
+            >
+              🤖 HAR Training
+            </Link>
             <div
               className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold"
               style={{ background: 'var(--surface-mid)', color: 'var(--primary)' }}

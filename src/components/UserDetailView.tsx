@@ -18,6 +18,7 @@ import { saveAs } from 'file-saver'
 
 // Dynamic imports for heavy components
 const Device3D = dynamic(() => import('@/components/Device3D'), { ssr: false })
+const HARPredictor = dynamic(() => import('@/components/HARPredictor'), { ssr: false })
 const UserMap = dynamic(() => import('@/components/UserMap'), {
   ssr: false,
   loading: () => <div className="w-full h-[500px] rounded-2xl animate-pulse" style={{ background: 'var(--surface-mid)', border: '1px solid var(--surface-high)' }} />,
@@ -408,6 +409,11 @@ export default function UserDetailView({ username, initialData }: { username: st
                       </div>
                     ))}
                   </div>
+                </div>
+
+                {/* HAR Predictor */}
+                <div className="mb-6">
+                  <HARPredictor recentData={data.slice(0, 200)} />
                 </div>
 
                 {/* Map + 3D */}
