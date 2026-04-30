@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "download-datasets": "node scripts/download-datasets.mjs",
+    "download-datasets:uci": "node scripts/download-datasets.mjs --only uci",
+    "download-datasets:motionsense": "node scripts/download-datasets.mjs --only motionsense"
   },
   "dependencies": {
     "@fontsource/manrope": "^5.2.8",

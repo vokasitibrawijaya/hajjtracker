@@ -12,10 +12,10 @@
  * can load it in any session without re-training.
  */
 
-import React, { useState, useRef, useCallback } from 'react'
+import React, { useState, useRef, useCallback, useEffect } from 'react'
 import {
   Upload, Play, Save, CheckCircle2, XCircle, Loader2,
-  Info, ChevronDown, ChevronUp, BookOpen, BarChart2,
+  Info, ChevronDown, ChevronUp, BookOpen, BarChart2, Server, Download,
 } from 'lucide-react'
 
 // ── lazy-load tfjs so it only loads on this page ──────────────────────────────
@@ -123,6 +123,52 @@ export default function HARTrainer() {
   const [yFile, setYFile] = useState<File | null>(null)
   const [csvFile, setCsvFile] = useState<File | null>(null)
   const [mode, setMode] = useState<'uci' | 'csv'>('uci')
+  const [serverStatus, setServerStatus] = useState<Record<string, boolean>>({})
+  const [serverLoading, setServerLoading] = useState(false)
+
+  // check which datasets are available on server
+  useEffect(() => {
+    const check = async () => {
+      const checks: Record<string, boolean> = {}
+      await Promise.all([
+        fetch('/datasets/uci-har/manifest.json').then(r => { checks['uci'] = r.ok }).catch(() => { checks['uci'] = false }),
+        fetch('/datasets/motionsense/manifest.json').then(r => { checks['motionsense'] = r.ok }).catch(() => { checks['motionsense'] = false }),
+      ])
+      setServerStatus(checks)
+    }
+    check()
+  }, [])
+
+  const loadFromServer = useCallback(async (ds: 'uci' | 'motionsense') => {
+    setServerLoading(true)
+    setError(null)
+    try {
+      if (ds === 'uci') {
+        const [xRes, yRes] = await Promise.all([
+          fetch('/datasets/uci-har/X_train.txt'),
+          fetch('/datasets/uci-har/y_train.txt'),
+        ])
+        if (!xRes.ok || !yRes.ok) throw new Error('File tidak ditemukan di server')
+        const [xText, yText] = await Promise.all([xRes.text(), yRes.text()])
+        const xBlob = new Blob([xText])
+        const yBlob = new Blob([yText])
+        setXFile(new File([xBlob], 'X_train.txt'))
+        setYFile(new File([yBlob], 'y_train.txt'))
+        setMode('uci')
+      } else {
+        const csvRes = await fetch('/datasets/motionsense/motionsense_merged.csv')
+        if (!csvRes.ok) throw new Error('File tidak ditemukan di server')
+        const csvText = await csvRes.text()
+        const blob = new Blob([csvText])
+        setCsvFile(new File([blob], 'motionsense_merged.csv'))
+        setMode('csv')
+      }
+    } catch (e: any) {
+      setError(e.message)
+    } finally {
+      setServerLoading(false)
+    }
+  }, [])
 
   // training state
   const [training, setTraining] = useState(false)
@@ -265,6 +311,64 @@ export default function HARTrainer() {
             </div>
           </div>
         )}
+      </div>
+
+      {/* ── Server datasets ── */}
+      <div className="rounded-xl p-4 mb-6"
+        style={{ background: 'var(--surface-mid)', border: '1px solid var(--surface-high)' }}>
+        <div className="flex items-center gap-2 mb-3">
+          <Server size={14} style={{ color: 'var(--primary)' }} />
+          <span className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
+            Dataset dari Server
+          </span>
+          <span className="ml-auto text-xs px-2 py-0.5 rounded-full"
+            style={{ background: 'var(--surface-high)', color: 'var(--text-secondary)' }}>
+            Jalankan: <code>npm run download-datasets</code>
+          </span>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {([
+            { key: 'uci', label: 'UCI HAR', desc: '7.352 sampel · 561 fitur', ds: 'uci' as const },
+            { key: 'motionsense', label: 'MotionSense', desc: 'Gyro + Acc · CSV merged', ds: 'motionsense' as const },
+          ]).map(item => {
+            const avail = serverStatus[item.key]
+            return (
+              <div key={item.key} className="rounded-lg p-3 flex items-center gap-3"
+                style={{
+                  background: avail ? '#ecfdf5' : 'var(--surface)',
+                  border: `1px solid ${avail ? '#6ee7b7' : 'var(--surface-high)'}`,
+                }}>
+                <div className="flex-1">
+                  <p className="font-semibold text-sm" style={{ color: avail ? '#065f46' : 'var(--text-secondary)' }}>
+                    {item.label}
+                  </p>
+                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{item.desc}</p>
+                </div>
+                {avail === undefined ? (
+                  <Loader2 size={14} className="animate-spin" style={{ color: 'var(--text-secondary)' }} />
+                ) : avail ? (
+                  <button
+                    onClick={() => loadFromServer(item.ds)}
+                    disabled={serverLoading || training}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all disabled:opacity-50"
+                    style={{ background: 'var(--primary)', color: '#fff' }}
+                  >
+                    {serverLoading ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
+                    Muat
+                  </button>
+                ) : (
+                  <span className="text-xs px-2 py-1 rounded-lg"
+                    style={{ background: 'var(--surface-high)', color: 'var(--text-secondary)' }}>
+                    Belum ada
+                  </span>
+                )}
+              </div>
+            )
+          })}
+        </div>
+        <p className="text-xs mt-2" style={{ color: 'var(--text-secondary)' }}>
+          💡 Jalankan <code className="px-1 py-0.5 rounded" style={{ background: 'var(--surface-high)' }}>npm run download-datasets</code> di terminal untuk mengunduh dataset secara otomatis.
+        </p>
       </div>
 
       {/* ── Mode toggle ── */}

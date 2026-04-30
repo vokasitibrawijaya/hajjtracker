@@ -1,0 +1,16 @@
+{
+  "dataset": "MotionSense",
+  "format": "csv",
+  "files": {
+    "csv": "motionsense_merged.csv"
+  },
+  "num_classes": 6,
+  "labels": [
+    "WALKING",
+    "WALKING_UPSTAIRS",
+    "WALKING_DOWNSTAIRS",
+    "SITTING",
+    "STANDING",
+    "LAYING"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "dataset": "UCI HAR",
+  "format": "uci",
+  "files": {
+    "x_train": "X_train.txt",
+    "y_train": "y_train.txt",
+    "x_test": "X_test.txt",
+    "y_test": "y_test.txt"
+  },
+  "num_classes": 6,
+  "num_features": 561,
+  "labels": [
+    "WALKING",
+    "WALKING_UPSTAIRS",
+    "WALKING_DOWNSTAIRS",
+    "SITTING",
+    "STANDING",
+    "LAYING"
+  ]
+}
