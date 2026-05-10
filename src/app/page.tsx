@@ -61,6 +61,13 @@ export default async function Page() {
             >
               🤖 HAR Training
             </Link>
+            <Link
+              href="/logout"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold transition-colors"
+              style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca' }}
+            >
+              🔓 Logout
+            </Link>
             <div
               className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold"
               style={{ background: 'var(--surface-mid)', color: 'var(--primary)' }}

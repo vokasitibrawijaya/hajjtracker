@@ -23,21 +23,35 @@ async function getTF() {
 
 // ── emoji map ─────────────────────────────────────────────────────────────────
 const ACTIVITY_EMOJI: Record<string, string> = {
+  // Umum
   WALKING: '🚶',
   WALKING_UPSTAIRS: '🪜⬆️',
   WALKING_DOWNSTAIRS: '🪜⬇️',
   SITTING: '🪑',
   STANDING: '🧍',
   LAYING: '🛌',
+  // Haji
+  TAWAF: '🕋',
+  SAI: '🏃',
+  JUMRAH: '🪨',
+  MABIT_MINA: '⛺',
+  CROWDED_IDLE: '👥',
 }
 
 const ACTIVITY_COLOR: Record<string, string> = {
+  // Umum
   WALKING: '#0284c7',
   WALKING_UPSTAIRS: '#7c3aed',
   WALKING_DOWNSTAIRS: '#db2777',
   SITTING: '#d97706',
   STANDING: '#059669',
   LAYING: '#64748b',
+  // Haji
+  TAWAF: '#be123c',
+  SAI: '#b45309',
+  JUMRAH: '#78350f',
+  MABIT_MINA: '#065f46',
+  CROWDED_IDLE: '#7f1d1d',
 }
 
 interface NormParams { mins: number[]; maxs: number[]; numFeatures: number }
@@ -46,6 +60,8 @@ interface Props {
   recentData: {
     acc_x?: number | null; acc_y?: number | null; acc_z?: number | null
     gyro_x?: number | null; gyro_y?: number | null; gyro_z?: number | null
+    activity_label?: string | null
+    zone_location?: string | null
   }[]
 }
 
@@ -161,6 +177,12 @@ export default function HARPredictor({ recentData }: Props) {
 
   const color = prediction ? (ACTIVITY_COLOR[prediction] ?? 'var(--primary)') : 'var(--primary)'
 
+  // Latest raw label sent from Android client
+  const latestRaw = recentData[0]
+  const rawLabel = latestRaw?.activity_label?.toUpperCase().replace(/\s+/g, '_') ?? null
+  const rawZone = latestRaw?.zone_location ?? null
+  const rawColor = rawLabel ? (ACTIVITY_COLOR[rawLabel] ?? '#64748b') : '#64748b'
+
   return (
     <div className="rounded-xl p-5"
       style={{ background: 'var(--surface-mid)', border: `1px solid ${color}33` }}>
@@ -172,6 +194,29 @@ export default function HARPredictor({ recentData }: Props) {
           Live
         </span>
       </div>
+
+      {/* Ground truth label from Android client */}
+      {rawLabel && (
+        <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-lg"
+          style={{ background: `${rawColor}14`, border: `1px solid ${rawColor}44` }}>
+          <span style={{ fontSize: 20 }}>{ACTIVITY_EMOJI[rawLabel] ?? '📡'}</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-bold" style={{ color: rawColor }}>
+              Label dari Perangkat
+            </p>
+            <p className="text-sm font-black truncate" style={{ color: rawColor }}>
+              {rawLabel.replace(/_/g, ' ')}
+            </p>
+          </div>
+          {rawZone && (
+            <span className="text-xs px-2 py-0.5 rounded-full font-semibold shrink-0"
+              style={{ background: `${rawColor}22`, color: rawColor }}>
+              📍 {rawZone}
+            </span>
+          )}
+        </div>
+      )}
+
 
       {prediction ? (
         <>

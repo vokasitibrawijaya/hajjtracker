@@ -103,6 +103,9 @@ export default function UserDetailView({ username, initialData }: { username: st
     const rows = data.map((row) => ({
       ID: row.id,
       Timestamp: row.created_at ? new Date(row.created_at).toLocaleString() : '',
+      Activity_Label: row.activity_label ?? '',
+      Zone_Location: row.zone_location ?? '',
+      Label_Source: row.label_source ?? '',
       Latitude: row.lat,
       Longitude: row.long,
       Acc_X: row.acc_x,
@@ -352,6 +355,47 @@ export default function UserDetailView({ username, initialData }: { username: st
                   ))}
                 </div>
 
+                {/* Activity Label from Android */}
+                {latest.activity_label && (() => {
+                  const HAJJ_EMOJI: Record<string, string> = {
+                    walking: '🚶', walking_upstairs: '🪜⬆️', walking_downstairs: '🪜⬇️',
+                    sitting: '🪑', standing: '🧍', laying: '🛌', lying: '🛌',
+                    tawaf: '🕋', sai: '🏃', jumrah: '🪨', mabit_mina: '⛺', mabit: '⛺',
+                    crowded_idle: '👥', crowded: '👥',
+                  }
+                  const HAJJ_COLOR: Record<string, string> = {
+                    walking: '#0284c7', walking_upstairs: '#7c3aed', walking_downstairs: '#db2777',
+                    sitting: '#d97706', standing: '#059669', laying: '#64748b', lying: '#64748b',
+                    tawaf: '#be123c', sai: '#b45309', jumrah: '#78350f',
+                    mabit_mina: '#065f46', mabit: '#065f46',
+                    crowded_idle: '#7f1d1d', crowded: '#7f1d1d',
+                  }
+                  const key = latest.activity_label.toLowerCase().replace(/\s+/g, '_')
+                  const emoji = HAJJ_EMOJI[key] ?? '🏃'
+                  const clr = HAJJ_COLOR[key] ?? 'var(--primary)'
+                  return (
+                    <div className="card p-5 mb-6 flex items-center gap-4">
+                      <span style={{ fontSize: 48 }}>{emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--outline)' }}>Label Aktivitas (dari Perangkat)</p>
+                        <p className="font-black text-2xl truncate" style={{ color: clr }}>
+                          {latest.activity_label.replace(/_/g, ' ').toUpperCase()}
+                        </p>
+                        {latest.zone_location && (
+                          <p className="text-sm mt-1" style={{ color: 'var(--on-surface-muted)' }}>
+                            📍 {latest.zone_location}
+                          </p>
+                        )}
+                      </div>
+                      {latest.label_source && (
+                        <span className="text-xs px-3 py-1 rounded-full font-semibold" style={{ background: `${clr}18`, color: clr }}>
+                          {latest.label_source}
+                        </span>
+                      )}
+                    </div>
+                  )
+                })()}
+
                 {/* Proximity + Sensors */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
                   <div className="card p-6">
@@ -579,7 +623,7 @@ export default function UserDetailView({ username, initialData }: { username: st
                   <table className="w-full" style={{ fontSize: '12px', color: 'var(--on-surface)' }}>
                     <thead>
                       <tr style={{ background: 'var(--surface-low)', borderBottom: '1px solid var(--surface-highest)' }}>
-                        {['ID','Waktu','Lat','Long','Acc X','Acc Y','Acc Z','Gyro X','Gyro Y','Gyro Z','Proks','Baterai','Suhu','Daya','Arus','RAM','Cahaya','RV X','RV Y','RV Z','RV W'].map((h) => (
+                        {['ID','Waktu','Label Aktivitas','Zona','Sumber Label','Lat','Long','Acc X','Acc Y','Acc Z','Gyro X','Gyro Y','Gyro Z','Proks','Baterai','Suhu','Daya','Arus','RAM','Cahaya','RV X','RV Y','RV Z','RV W'].map((h) => (
                           <th key={h} className="px-3 py-2.5 text-left whitespace-nowrap font-bold" style={{ color: 'var(--on-surface-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10px' }}>{h}</th>
                         ))}
                       </tr>
@@ -597,6 +641,17 @@ export default function UserDetailView({ username, initialData }: { username: st
                         >
                           <td className="px-3 py-2 font-mono" style={{ color: 'var(--outline)' }}>{row.id}</td>
                           <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'var(--on-surface-muted)' }}>{row.created_at ? new Date(row.created_at).toLocaleString('id-ID') : '—'}</td>
+                          <td className="px-3 py-2 whitespace-nowrap">
+                            {row.activity_label ? (
+                              <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{
+                                background: '#be123c18', color: '#be123c',
+                              }}>
+                                {row.activity_label.replace(/_/g, ' ').toUpperCase()}
+                              </span>
+                            ) : <span style={{ color: 'var(--outline)' }}>—</span>}
+                          </td>
+                          <td className="px-3 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--on-surface-muted)' }}>{row.zone_location ?? '—'}</td>
+                          <td className="px-3 py-2 whitespace-nowrap text-xs" style={{ color: 'var(--outline)' }}>{row.label_source ?? '—'}</td>
                           <td className="px-3 py-2 font-mono">{row.lat ?? '—'}</td>
                           <td className="px-3 py-2 font-mono">{row.long ?? '—'}</td>
                           <td className="px-3 py-2 font-mono" style={{ color: '#0e7490' }}>{Number(row.acc_x||0).toFixed(3)}</td>

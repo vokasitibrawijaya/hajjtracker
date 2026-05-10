@@ -1,7 +1,17 @@
-import { type NextRequest } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/middleware'
 
 export async function middleware(request: NextRequest) {
+  const publicPaths = ['/login', '/logout']
+  const shouldSkipAuth = publicPaths.some((path) => request.nextUrl.pathname === path)
+
+  if (!shouldSkipAuth) {
+    const authCookie = request.cookies.get('hajj_auth')?.value
+    if (!authCookie) {
+      return NextResponse.redirect(new URL('/login', request.url))
+    }
+  }
+
   return await createClient(request)
 }
 

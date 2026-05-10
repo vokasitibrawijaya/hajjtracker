@@ -27,12 +27,19 @@ async function getTF() {
 
 // ── constants ─────────────────────────────────────────────────────────────────
 export const HAR_LABELS = [
+  // ── Kelas Umum (UCI / MotionSense) ──
   'WALKING',
   'WALKING_UPSTAIRS',
   'WALKING_DOWNSTAIRS',
   'SITTING',
   'STANDING',
   'LAYING',
+  // ── Kelas Spesifik Haji ──
+  'TAWAF',
+  'SAI',
+  'JUMRAH',
+  'MABIT_MINA',
+  'CROWDED_IDLE',
 ]
 export const MODEL_KEY = 'indexeddb://har-model'
 export const NUM_FEATURES_UCI = 561  // pre-extracted UCI HAR features per window
@@ -43,9 +50,14 @@ function normalizeLabel(v: string): number {
   const n = Number(v.trim())
   if (!isNaN(n) && n >= 1 && n <= 6) return n - 1   // 1-based → 0-based
   const m: Record<string, number> = {
+    // UCI / MotionSense
     walking: 0, walking_upstairs: 1, walkingupstairs: 1,
     walking_downstairs: 2, walkingdownstairs: 2,
     sitting: 3, standing: 4, laying: 5, lying: 5,
+    // Hajj-specific
+    tawaf: 6, sai: 7, sa_i: 7,
+    jumrah: 8, mabit_mina: 9, mabit: 9,
+    crowded_idle: 10, crowded: 10,
   }
   return m[v.toLowerCase().replace(/\s+/g, '_')] ?? -1
 }
